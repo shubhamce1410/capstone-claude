@@ -1,0 +1,28 @@
+# Secrets / local environment
+.env
+.env.*
+!.env.example
+
+# Claude Code local (machine-specific, may contain tokens)
+.claude/
+.claude/settings.local.json
+.claude/.credentials.json
+CLAUDE.md
+
+# CodeMie local
+.codemie/.claude/
+
+# Build output
+target/
+node_modules/
+dist/
+build/
+
+# Local tooling / backups
+.codemie/
+*.bak
+.vscode/
+docs/codemie/
+
+# Playwright output
+test-results/
