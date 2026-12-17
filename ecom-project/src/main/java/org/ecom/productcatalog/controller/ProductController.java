@@ -42,6 +42,12 @@ public class ProductController {
         return PagedResponse.from(result);
     }
 
+    @GetMapping("/{id}")
+    public Product getProductById(@PathVariable Long id){
+        return productService.getProductById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+    }
+
     @GetMapping("category/{categoryId}")
     public List<Product> getProductByCategory(@PathVariable Long categoryId){
         return productService.getProductByCategory(categoryId);

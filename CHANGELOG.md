@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `GET /api/products/{id}` returns `200` for an existing product, `404` for an unknown id and `400` for a non-numeric or overflowing id (EPMCDMETST-78847)
+- Backend tests for the product detail endpoint and Product/Category entity behaviour tests, raising line coverage to 98.46% (EPMCDMETST-78847)
 - Previous/Next pagination controls in the React catalog, backed by the paged `GET /api/products` endpoint, with loading, error-rollback and Retry handling (EPMCDMETST-69860)
 - Unit tests for the paging API module and pagination helpers, and a Playwright spec `catalog-pagination-nav.spec.js` (EPMCDMETST-69860)
 - JaCoCo `prepare-agent` and `report` goals in `ecom-project/pom.xml` (EPMCDMETST-69860)
@@ -15,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Backend pagination tests and a Playwright API spec covering acceptance criteria AC-1 to AC-10 (EPMCDMETST-69858)
 
 ### Changed
+- `GET /api/products/category` with no id now returns `400` instead of `404` (EPMCDMETST-78847)
+- README documents the product detail endpoint and that JDK 21 is required to build (EPMCDMETST-78847)
 - The catalog front end now consumes the paged envelope, resolving the follow-up noted for EPMCDMETST-69858; the empty-catalog message reads "No products available." (EPMCDMETST-69860)
 - **Breaking:** `GET /api/products` now returns a paged envelope instead of a bare array; the current front end `App.jsx` needs a follow-up Story to consume it (EPMCDMETST-69858)
 - Products are returned ordered by ascending id (EPMCDMETST-69858)

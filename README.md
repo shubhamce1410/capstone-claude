@@ -32,6 +32,24 @@ The response is a paged envelope rather than a bare array. The React front end c
 
 ---
 
+## Product detail
+
+`GET /api/products/{id}` returns a single product.
+
+| Case | Status |
+|---|---|
+| Existing id | `200` with the product |
+| Unknown id | `404` |
+| Non-numeric or overflowing id (not a valid `long`) | `400` |
+
+```bash
+curl "http://localhost:8080/api/products/1"
+```
+
+Note: the error JSON `message` field is currently empty because `server.error.include-message` is not set.
+
+---
+
 ## Screenshots
 
 ### Product Catalog Website
@@ -71,7 +89,7 @@ The table above shows the various API methods, URL paths, request/response forma
 
 ## How to Run
 
-No Docker is needed. Java 21 and Node 18+ are required.
+No Docker is needed. Java 21 and Node 18+ are required (JDK 21 is required to build the backend).
 
 1. Clone the repository:
    ```bash
