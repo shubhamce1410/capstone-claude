@@ -1,12 +1,12 @@
 # Test Report - EPMCDMETST-78847
 
-> Step 7. Verification re-run independently by the tester agent on commit 6332fe7 (`mvnw.cmd clean verify`, JDK 21).
+> Step 7. Re-run (second pass) independently by the tester agent on commit d4a5b01 (`mvnw.cmd clean verify`, JDK 21). The first pass (commit f8e4557, code at 6332fe7) was FAIL on line coverage; see section 9 for the history. Current verdict: PASS.
 
 ## 1. Environment
 
 | Item | Value |
 |---|---|
-| Commit SHA (code under test) | 6332fe7 |
+| Commit SHA (code under test) | d4a5b01 (first pass: 6332fe7) |
 | Branch | `feature/EPMCDMETST-78847` |
 | Java / Maven | JDK 21.0.13 (Eclipse Adoptium, shell-session only) / Maven wrapper, Spring Boot 3.4.4, JaCoCo 0.8.16 |
 | Node / npm | not used (front end not touched, see 2) |
@@ -16,56 +16,62 @@
 
 | Suite | Command | Passed | Failed | Skipped |
 |---|---|---|---|---|
-| Backend unit + integration | `./mvnw clean verify` (ecom-project) | 52 | 0 | 0 |
+| Backend unit + integration | `./mvnw clean verify` (ecom-project) | 59 | 0 | 0 |
 | Front-end unit | not run (story is backend-only; ecom-front unchanged) | n/a | n/a | n/a |
 | Front-end e2e | not run (no API-level Playwright spec added) | n/a | n/a | n/a |
 
-Backend per class: EcomProjectApplicationTests 1, DataSeederTest 2, ProductDetailErrorBodyTest 6, ProductDetailSeededIntegrationTest 1, ProductDetailTest 14, ProductPaginationSeededIntegrationTest 4, ProductPaginationTest 16, PagedResponseTest 2, ProductServiceTest 6 (total 52). BUILD SUCCESS.
+Backend per class: EcomProjectApplicationTests 1, DataSeederTest 2, ProductDetailErrorBodyTest 6, ProductDetailSeededIntegrationTest 1, ProductDetailTest 14, ProductPaginationSeededIntegrationTest 4, ProductPaginationTest 16, PagedResponseTest 2, ProductCategoryEntityTest 7 (added in d4a5b01), ProductServiceTest 6 (total 59). BUILD SUCCESS.
 
-Not covered by the 52: `ProductControllerIT` is not executed by Surefire (`*IT` suffix, no Failsafe). It asserts against a flat array (the pre-pagination shape) and calls `deleteAll()`. It is stale and was not run; it is not evidence for any AC.
+Not covered by the 59: `ProductControllerIT` is not executed by Surefire (`*IT` suffix, no Failsafe). It asserts against a flat array (the pre-pagination shape) and calls `deleteAll()`. It is stale and was not run; it is not evidence for any AC.
 
 No Gherkin file or front-end E2E spec was generated: the Story changes only the backend and ecom-front is unchanged. This is a deviation from the Step 7 generation list and is recorded here.
 
 ## 3. Coverage
 
-`pipeline-config.md` only states "Test Coverage Threshold: 85%" and does not name a metric. The report template and Step 7 name line and branch coverage; line coverage is used as the gate metric because it is the one the implementation notes and baseline have tracked. Instruction coverage is shown for transparency but is not what the gate was measured on.
+`pipeline-config.md` only states "Test Coverage Threshold: 85%" and does not name a metric. The report template and Step 7 name line and branch coverage; line coverage is used as the gate metric because it is the one the implementation notes and baseline have tracked.
 
 ### 3.1 Module-wide (from `target/site/jacoco/jacoco.csv`)
 
 | Metric | Covered | Missed | % |
 |---|---|---|---|
-| Line | 108 | 22 | 83.08% (108/130) |
+| Line | 128 | 2 | 98.46% (128/130) (first pass: 83.08%, 108/130) |
 | Branch | 10 | 0 | 100% (10/10) |
-| Instruction | 803 | 53 | 93.8% (803/856) |
+| Instruction | 851 | 5 | 99.42% (851/856) (first pass: 93.8%, 803/856) |
 
-### 3.2 Classes touched by this story
+Note: the instruction figure recomputed from jacoco.csv is 851/856; the 779/784 quoted in implementation-notes.md does not match the CSV (lines and branches do match). Immaterial to the gate.
+
+### 3.2 Classes
 
 | Class | Line | Branch |
 |---|---|---|
 | ProductService | 6/6 (100%) | n/a |
 | ProductController | 14/14 (100%) | 8/8 (100%) |
-| Other classes: CategoryService 2/2, CategoryController 2/2, DataSeeder 52/52, PagedResponse 7/7 | 100% | 2/2 (DataSeeder) |
-| Product (baseline, untouched) | 18/28 (64.3%) | n/a |
-| model.Category (baseline, untouched) | 6/16 (37.5%) | n/a |
+| CategoryService 2/2, CategoryController 2/2, DataSeeder 52/52, PagedResponse 7/7 | 100% | 2/2 (DataSeeder) |
+| Product (baseline, untouched; now covered by ProductCategoryEntityTest) | 28/28 (100%) (first pass 18/28) | n/a |
+| model.Category (same) | 16/16 (100%) (first pass 6/16) | n/a |
 | EcomProjectApplication (baseline, untouched) | 1/3 (33.3%) | n/a |
 
 ### 3.3 The 85% gate
 
-**Not met on line coverage: 83.08% < 85%** (short by 1.92 points; 3 more covered lines would give 111/130 = 85.4%, 2 would give 110/130 = 84.6%). Branch coverage (100%) and instruction coverage (93.8%) exceed 85%, but the gate is reported on lines and is not rounded up. Touched classes (ProductService, ProductController) are at 100% line and branch; the shortfall is entirely in untouched baseline classes.
+**Met on line coverage: 98.46% >= 85%** (also branch 100%, instruction 99.42%). Production code, pom.xml, JaCoCo configuration and the threshold are unchanged since f8e4557 (verified with git diff: only the new test file and implementation-notes.md changed).
 
 ### 3.4 Uncovered code
 
-All 22 missed lines are baseline lines, none introduced by this Story: 10 in `Product` (unused getters/setters/accessors), 10 in `model.Category` (unused accessors), 2 in `EcomProjectApplication` (the `main` method body).
+2 missed lines remain, both baseline: the `main` method body of `EcomProjectApplication`.
+
+### 3.5 Quality of the coverage-closing tests
+
+`ProductCategoryEntityTest` (7 tests) was reviewed. It asserts real values: all-args constructors populate every field (checked individually, `assertSame` for references), default constructors yield null/0, setters round-trip and overwrite (including null and 0), and the Product-Category association links both ways. These are genuine behaviour checks with no vacuous assertions, but they are accessor-level tests of plain data classes; they raise the metric more than they reduce risk and would not catch logic regressions. Judged acceptable and not padding, with that caveat.
 
 ## 4. Baseline comparison
 
 | | Baseline | Now | New failures |
 |---|---|---|---|
-| Backend tests | 29 / 0 fail | 52 / 0 fail | 0 |
-| Backend line coverage | 82.7% (105/127) | 83.08% (108/130) | gate was already unmet at baseline |
+| Backend tests | 29 / 0 fail | 59 / 0 fail | 0 |
+| Backend line coverage | 82.7% (105/127) | 98.46% (128/130) | gate met (was 83.08% in first pass) |
 | Front end | 22 tests, 2 failing (`productsApi.test.js`: `vi is not defined`), 6 lint errors | unchanged, not re-run | 0 (not touched) |
 
-Known issues (pre-existing, not regressions): KI-A front-end `productsApi.test.js` 2 failures (`vi` not imported); KI-B 6 ESLint errors (`playwright.config.js` `process`, unused logos in `App.jsx`, `vi` in the test file); KI-C backend line coverage below 85% at baseline (82.7%). Note: `docs/KNOWN-ISSUES.md` does not exist, so these ids are local to this report.
+Known issues (pre-existing, not regressions): KI-A front-end `productsApi.test.js` 2 failures (`vi` not imported); KI-B 6 ESLint errors (`playwright.config.js` `process`, unused logos in `App.jsx`, `vi` in the test file); KI-C backend line coverage below 85% at baseline (82.7%), resolved by d4a5b01. Note: `docs/KNOWN-ISSUES.md` does not exist, so these ids are local to this report.
 
 ## 5. Acceptance criterion verification
 
@@ -79,7 +85,7 @@ Known issues (pre-existing, not regressions): KI-A front-end `productsApi.test.j
 | AC-6 | 200 body has imageUrl, name, description, price, category.name | ProductDetailTest.existingIdReturns200WithFieldsUsedByFrontEnd; ProductDetailSeededIntegrationTest (all seeded products) | PASS |
 | AC-7 | Existing list, category filter, categories unchanged | ProductDetailTest.listEndpointStillPaged, categoryPathNotCapturedByIdMapping, categoriesEndpointStillWorks, categoryWithNonNumericIdReturns400, categoryWithoutIdIsPinnedAs400; ProductPaginationTest (16); ProductPaginationSeededIntegrationTest (4); ProductServiceTest.getProductByCategoryDelegates | PASS |
 
-AC coverage: 7/7 verified by passing backend tests. No Gherkin scenarios or E2E tests exist for them (see 2). Extra edge tests: plusPrefixedIdParsesAsLong, leadingZerosIdParsesAsLong.
+AC coverage: 7/7 verified by passing backend tests (mapping unchanged and still valid in the second pass; the 7 new tests are not AC evidence). No Gherkin scenarios or E2E tests exist for them (see 2). Extra edge tests: plusPrefixedIdParsesAsLong, leadingZerosIdParsesAsLong.
 
 ## 6. Document quality check
 
@@ -89,7 +95,7 @@ AC coverage: 7/7 verified by passing backend tests. No Gherkin scenarios or E2E 
 | architecture.md | yes | none |
 | design-review.md | yes | none |
 | implementation-plan.md | yes | none |
-| implementation-notes.md | yes | states 51 tests; now 52 after the Step 7 seeded test (not an error, history) |
+| implementation-notes.md | yes | earlier sections state 51 tests (history); fix-mode section states 59 tests; its instruction figure 779/784 differs from the CSV (851/856), minor |
 | code-review.md | yes | none |
 | test-report.md | yes (this file) | n/a |
 | EPMCDMETST-78847.feature | no | not generated; backend-only story (deviation, see 2) |
@@ -100,21 +106,17 @@ Every AC has a mapped passing test. Other issue: `ProductControllerIT` is stale 
 
 | Id | Severity | Description | Status |
 |---|---|---|---|
-| D-1 | High (gate) | Line coverage 83.08% is below the 85% threshold (NFR-3). Cause is baseline untested lines in Product, Category, EcomProjectApplication. | Open |
+| D-1 | High (gate) | Line coverage was 83.08%, below the 85% threshold (NFR-3). Fixed by user-approved test-only entity tests (d4a5b01); now 98.46% (128/130), verified independently. | Resolved |
 | D-2 | Low | `ProductControllerIT` is stale (flat-array assertions, `deleteAll()`) and silently excluded from Surefire. | Open, pre-existing |
 | D-3 | Low | pom.xml has no version for jacoco-maven-plugin (build warning). | Open, pre-existing |
 | D-4 | Info | No Gherkin/E2E artifacts generated. | Accepted deviation |
 
 ## 8. Verdict
 
-**FAIL.** All 52 backend tests pass, there are 0 new failures versus baseline, and 7/7 ACs are verified. However, line coverage is 83.08% (108/130), below the 85% threshold, so NFR-3 and the pipeline gate are not met. No tests were added to inflate the number and the threshold was not altered.
+**PASS.** 59/59 backend tests pass (0 failures, 0 errors), 0 new failures versus baseline, 7/7 ACs verified, line coverage 98.46% (128/130), branch 100% (10/10), above the 85% gate. Open items D-2, D-3, D-4 are low/info and do not block. The front end was not touched and not re-run.
 
-Options to close the gap (need a human decision; none applied):
-1. Add meaningful tests for the baseline entities, for example a plain unit test of `Product` and `Category` getters/setters/equals (about 20 uncovered lines; only 3 are needed to pass). This is legitimate if it asserts real behaviour, but it is outside the Story's approved scope and needs a scope approval.
-2. Exclude Lombok-style plain accessors or the `main` method from JaCoCo in `pom.xml`. This changes how the gate is measured and should be an explicit human decision.
-3. Define the gate metric in `pipeline-config.md` (instruction 93.8% or branch 100% would pass; line fails). This is a policy change for the owner, not the tester.
-4. Accept the shortfall as known issue KI-C (baseline already 82.7%) with explicit sign-off, and record it in the PR's Known Limitations.
+## 9. History and re-verification
 
-## 9. Re-verification
-
-None yet.
+- First pass (commit f8e4557, code at 6332fe7): FAIL. 52 tests passed but line coverage was 83.08% (108/130), below 85%. Options were put to the user.
+- User ruled option 1 (meaningful tests for baseline entities, test-only). developer-agent added `ProductCategoryEntityTest` (7 tests) in d4a5b01; pushed 541e271..d4a5b01.
+- Second pass (this run): independent `./mvnw clean verify` on JDK 21.0.13: 59 tests, 0 failures, BUILD SUCCESS; jacoco.csv gives lines 128/130, branches 10/10, instructions 851/856. `git diff d4a5b01^..d4a5b01` touches only `ProductCategoryEntityTest.java` (+108) and `implementation-notes.md` (+6). Since f8e4557 nothing changed in `ecom-project/pom.xml` or `src/main`, and no existing test file was modified or deleted.
