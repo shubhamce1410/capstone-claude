@@ -86,3 +86,9 @@ Command: `./mvnw clean verify` in `ecom-project/`, JDK 21.0.13.
 - D-6: `server.error.include-message` is not set in the running app; error bodies contain no `message` field (observed above), so clients must rely on status code.
 - `GET /api/products/category` (no id) now returns 400 because it matches `/{id}`.
 - Ids `+1` and `007` parse as Long and return the product (D-2).
+
+## Fix mode: coverage gate (test-report.md FAIL, 83.08% lines)
+
+User-approved option 1 (test-only scope). Added `ecom-project/src/test/java/org/ecom/productcatalog/model/ProductCategoryEntityTest.java` (7 tests): constructor, default-constructor, setter round-trip/overwrite for Product and Category, and the Product-Category relationship. No production code, pom, JaCoCo or threshold changes.
+
+Result of `./mvnw clean verify`: 59 tests, 0 failures, 0 errors, BUILD SUCCESS. JaCoCo lines 128/130 covered (98.46%, was 108/130 = 83.08%); branches 10/10 (100%); instructions 779/784 covered (99.4%). Product and Category now 28/28 and 16/16 lines. Remaining misses: 2 lines of EcomProjectApplication (main method bootstrap).
