@@ -96,13 +96,21 @@ Not applicable (no UI change). Existing page:
 | Error `message` is empty by default, so "message" tests may fail | Assert status/error/path; set property in test only if message is asserted |
 | `GET /api/products/category` (no id) now returns 400 rather than 404 | Minor, documented; no requirement covers it |
 | Entity serialised directly (lazy/serialization changes later) | Category is eager `@ManyToOne` today; test AC-6 guards the shape |
-| `CLAUDE.md` already lists this endpoint before it existed | Docs now accurate once implemented; no doc change needed |
-| `server.error.include-message=always` mentioned in `CLAUDE.md` is absent from `application.properties` | Flagged to the team; not changed here |
+| `CLAUDE.md` lists this endpoint, and requirements suggest correcting docs | `CLAUDE.md` is left untouched in this story (D-6); the endpoint becomes accurate once implemented. Any further doc correction is a separate change |
+| `server.error.include-message=always` mentioned in `CLAUDE.md` is absent from `application.properties` | Not changed here; recorded under Known Limitations (section 13) |
 
 ## 11. Test Approach (for stages 4/7)
+Reuse the existing test style (`ProductControllerIT`, `ProductPaginationTest`) and seeded data (D-7).
 - Service unit test (Mockito): found / empty.
-- `@WebMvcTest`/MockMvc controller tests: 200 with fields (AC-1, AC-6), 404 for 999999, 0, -1 (AC-2, AC-4), 400 for `abc`, `1.5`, overflow (AC-3, AC-5).
-- Integration (`@SpringBootTest` + MockMvc) regression: list, `category/{id}`, `/api/categories` (AC-7).
+- MockMvc controller/integration tests: seeded-id 200 asserting the AC-6 fields, including `category.name` (AC-1, AC-6, D-7); 404 for 999999, 0, -1 (AC-2, AC-4); 400 for `abc`, `1.5`, overflow (AC-3, AC-5). Error-body assertions check `status`, `error` and `path` only (D-1).
+- Optional test documenting that `+1` and `007` parse as Long and resolve to id 1 with 200 (D-2).
+- Regression (AC-7): list, `category/{id}`, `/api/categories`, `category/abc` (400), and `GET /api/products/category` (no id) pinned as 400 so the change from 404 is deliberate (D-3).
+- Coverage: new service and controller lines must be covered for the 85% gate (tester agent reads JaCoCo).
+
+## 11a. Implementation Notes
+- Import `org.ecom.productcatalog.Product` (the entity is in the root package, not `model`); do not relocate it (D-4).
+- Error `message`: "standard error JSON" means Spring's default body; `message` is present but may be empty without `server.error.include-message`. This is treated as compliant with FR-5; NFR-2 holds either way (D-1).
+- `+1` and leading-zero ids (`007`) are valid Longs and return 200 for the matching id (D-2).
 
 ## 12. Traceability
 | Requirement | Design element |
@@ -117,3 +125,19 @@ Not applicable (no UI change). Existing page:
 | NFR-3 | Test approach (section 11) |
 | NFR-4 | No dependencies, no front-end edits |
 | AC-1..AC-7 | Sections 7 and 11 |
+
+## 13. Known Limitations (carry into PR)
+- `ProductDetail.jsx` exists but no route renders it (no `Route` / `products/:id`), so shoppers cannot reach the page yet. Out of scope; a follow-up Jira story for the front-end route is to be raised (D-5).
+- `CLAUDE.md` says `server.error.include-message=always` is a local-dev setting, but it is not in `application.properties`; error `message` is empty by default. `CLAUDE.md` not changed in this story (D-6).
+- `GET /api/products/category` (no id) now returns 400 instead of 404.
+
+## 14. Changes after design review
+| Decision | What changed | Where |
+|---|---|---|
+| D-1 | Clarified empty `message` is FR-5 compliant; tests assert `status`, `error`, `path` only | Sections 11, 11a |
+| D-2 | Documented `+1`/`007` acceptance; optional test | Sections 11, 11a |
+| D-3 | Added regression test pinning `/api/products/category` as 400 plus `category/abc` | Section 11 |
+| D-4 | Specified `org.ecom.productcatalog.Product` import, no relocation | Section 11a |
+| D-5 | Follow-up story for missing route listed under Known Limitations | Section 13 |
+| D-6 | Reconciled risk-table rows with requirements; `CLAUDE.md` untouched; discrepancy recorded | Sections 10, 13 |
+| D-7 | Test approach follows existing conventions, seeded 200 test for AC-6 | Section 11 |
