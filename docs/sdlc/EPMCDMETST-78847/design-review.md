@@ -42,6 +42,22 @@ No BLOCKER or MAJOR findings. The design is sound, minimal and backward compatib
 | NFR-3 | Test approach, section 11 | Covered (see F-7) |
 | NFR-4 | No dependencies, no front-end edits | Covered |
 
+## Agreed design decisions
+
+The user accepted all decisions as proposed. Each was checked against `architecture.md` (section 14 and the cited sections) at commit e4c5bb9.
+
+| Decision | Agreement | Applied in commit | Verified in architecture.md |
+|---|---|---|---|
+| D-1 | Agreed as proposed | e4c5bb9 | Yes: section 11a (empty `message` is FR-5 compliant), section 11 (assert `status`, `error`, `path`) |
+| D-2 | Agreed as proposed | e4c5bb9 | Yes: section 11a, optional test in section 11 |
+| D-3 | Agreed as proposed | e4c5bb9 | Yes: section 11 regression bullet pins `GET /api/products/category` as 400 and `category/abc` |
+| D-4 | Agreed as proposed | e4c5bb9 | Yes: section 11a (`org.ecom.productcatalog.Product`, no relocation) |
+| D-5 | Agreed as proposed | e4c5bb9 | Yes: section 13 (follow-up story for the missing route) |
+| D-6 | Agreed as proposed | e4c5bb9 | Yes: section 10 risk rows 4 and 5 reconciled, section 13 records the include-message discrepancy, `CLAUDE.md` untouched |
+| D-7 | Agreed as proposed | e4c5bb9 | Yes: section 11 (existing test style, seeded 200 test asserting `category.name`) |
+
+No decision is missing or incorrectly reflected.
+
 ## Verdict
 
-**APPROVED WITH CHANGES.** There are no blockers. The only proposed change to `architecture.md` is the minor wording in D-6, and the rest are implementation and test notes.
+**APPROVED.** There are no blockers. All seven design decisions were agreed and applied in `architecture.md` (commit e4c5bb9), so no changes remain open.
